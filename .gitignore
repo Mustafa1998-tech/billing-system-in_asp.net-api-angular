@@ -442,6 +442,7 @@ node_modules/
 .tern-port
 
 # Angular specific files
+billing-system-ui/.angular/cache/
 .angular/
 dist/
 *.tgz
