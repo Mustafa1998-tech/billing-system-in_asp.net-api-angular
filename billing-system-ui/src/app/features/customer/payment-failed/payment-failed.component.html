@@ -1,0 +1,41 @@
+<div class="payment-result-wrapper">
+  <div class="result-container fade-in">
+    <div class="failed-icon">
+      <span class="material-icons">cancel</span>
+    </div>
+
+    <h1>Payment Failed</h1>
+
+    <p class="message">
+      Unfortunately, your payment could not be processed at this time.
+    </p>
+
+    <div class="reason-card">
+      <div class="reason-title">
+        <span class="material-icons">info</span>
+        Possible Reasons
+      </div>
+      <ul class="reason-list">
+        <li>Insufficient funds in your account</li>
+        <li>Card details were entered incorrectly</li>
+        <li>Your bank declined the transaction</li>
+        <li>Network connection issue</li>
+      </ul>
+    </div>
+
+    <p class="reassurance">
+      Don't worry! You can try again or contact our support team for assistance.
+    </p>
+
+    <div class="action-buttons">
+      <button class="btn btn-primary" (click)="tryAgain()">
+        <span class="material-icons">refresh</span>
+        Try Again
+      </button>
+      <button class="btn btn-outline" (click)="contactSupport()">
+        <span class="material-icons">support_agent</span>
+        Contact Support
+      </button>
+    </div>
+  </div>
+</div>

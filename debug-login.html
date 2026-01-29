@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .result { margin-top: 10px; padding: 10px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Login Issues</h1>
+    
+    <div class="test-section">
+        <h3>Test Admin Login</h3>
+        <button onclick="testAdminLogin()">Test Admin</button>
+        <div id="adminResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test Customer Login</h3>
+        <button onclick="testCustomerLogin()">Test Customer</button>
+        <div id="customerResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test CORS Preflight</h3>
+        <button onclick="testCORS()">Test CORS</button>
+        <div id="corsResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Browser Info</h3>
+        <div id="browserInfo"></div>
+    </div>
+
+    <script>
+        // Show browser info
+        document.getElementById('browserInfo').innerHTML = `
+            <strong>User Agent:</strong> ${navigator.userAgent}<br>
+            <strong>Origin:</strong> ${window.location.origin}<br>
+            <strong>Current Time:</strong> ${new Date().toLocaleString()}
+        `;
+
+        async function testAdminLogin() {
+            await testLogin('admin@example.com', 'admin123', 'adminResult');
+        }
+
+        async function testCustomerLogin() {
+            await testLogin('customer@example.com', 'customer123', 'customerResult');
+        }
+
+        async function testLogin(email, password, resultId) {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = '<div class="result">Testing...</div>';
+            
+            try {
+                console.log(`Testing login for: ${email}`);
+                
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <h4>✅ Success!</h4>
+                            <p><strong>Status:</strong> ${response.status}</p>
+                            <p><strong>User:</strong> ${data.user.name} (${data.user.role})</p>
+                            <p><strong>Token:</strong> ${data.token.substring(0, 50)}...</p>
+                            <p><strong>Email:</strong> ${data.user.email}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <h4>❌ Login Failed!</h4>
+                            <p><strong>Status:</strong> ${response.status}</p>
+                            <p><strong>Message:</strong> ${data.message || 'Unknown error'}</p>
+                            <p><strong>Full Response:</strong> <pre>${JSON.stringify(data, null, 2)}</pre></p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h4>🔥 Network Error!</h4>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>Stack:</strong> <pre>${error.stack}</pre></p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testCORS() {
+            const resultDiv = document.getElementById('corsResult');
+            resultDiv.innerHTML = '<div class="result">Testing CORS...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': 'http://localhost:4200',
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'Content-Type'
+                    }
+                });
+                
+                const headers = [...response.headers.entries()];
+                
+                resultDiv.innerHTML = `
+                    <div class="result ${response.ok ? 'success' : 'error'}">
+                        <h4>${response.ok ? '✅' : '❌'} CORS Preflight</h4>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>CORS Headers:</strong></p>
+                        <pre>${headers.filter(([key]) => key.toLowerCase().includes('access-control')).map(([key, val]) => `${key}: ${val}`).join('\n')}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h4>🔥 CORS Error!</h4>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-test on page load
+        window.onload = function() {
+            console.log('Page loaded, ready for testing');
+        };
+    </script>
+</body>
+</html>

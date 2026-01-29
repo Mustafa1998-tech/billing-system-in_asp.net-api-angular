@@ -1,0 +1,41 @@
+<div class="payment-result-wrapper">
+  <div class="result-container fade-in">
+    <div class="success-icon">
+      <span class="material-icons">check_circle</span>
+    </div>
+
+    <h1>Payment Successful!</h1>
+
+    <p class="message">
+      Your payment of <strong>{{ amount }} SAR</strong> has been processed successfully.
+    </p>
+
+    <div class="details-card">
+      <div class="detail-row">
+        <span class="detail-label">Invoice</span>
+        <span class="detail-value">{{ invoiceNumber }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Amount</span>
+        <span class="detail-value">{{ amount }} SAR</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Transaction ID</span>
+        <span class="detail-value transaction-id">{{ transactionId }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Date</span>
+        <span class="detail-value">{{ currentDate | date:'medium' }}</span>
+      </div>
+    </div>
+
+    <p class="email-confirmation">
+      A confirmation email has been sent to your registered email address.
+    </p>
+
+    <button class="btn btn-primary" (click)="downloadReceipt()">
+      <span class="material-icons">download</span>
+      Download Receipt
+    </button>
+  </div>
+</div>

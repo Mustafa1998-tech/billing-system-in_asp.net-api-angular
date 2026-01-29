@@ -1,0 +1,119 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="content-wrapper">
+    <div class="back-link" (click)="goBack()">
+      <span class="material-icons">arrow_back</span>
+      Back to Invoices
+    </div>
+
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+    </div>
+
+    <div *ngIf="!loading && invoice" class="fade-in">
+      <div class="page-header flex flex-between">
+        <div>
+          <h1>Invoice {{ invoice.invoiceNumber }}</h1>
+          <app-status-badge [status]="invoice.status"></app-status-badge>
+        </div>
+      </div>
+
+      <!-- Invoice Details Card -->
+      <div class="card mb-3">
+        <div class="card-header">Invoice Details</div>
+        
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="detail-label">Customer</div>
+            <div class="detail-value">{{ invoice.customerName }}</div>
+          </div>
+          
+          <div class="detail-item">
+            <div class="detail-label">Email</div>
+            <div class="detail-value">{{ invoice.customerEmail }}</div>
+          </div>
+          
+          <div class="detail-item">
+            <div class="detail-label">Amount</div>
+            <div class="detail-value">{{ invoice.amount }} SAR</div>
+          </div>
+          
+          <div class="detail-item">
+            <div class="detail-label">Created</div>
+            <div class="detail-value">{{ invoice.createdAt | date:'medium' }}</div>
+          </div>
+          
+          <div class="detail-item">
+            <div class="detail-label">Due Date</div>
+            <div class="detail-value">{{ invoice.dueDate | date:'mediumDate' }}</div>
+          </div>
+          
+          <div class="detail-item" *ngIf="invoice.paidAt">
+            <div class="detail-label">Paid At</div>
+            <div class="detail-value">{{ invoice.paidAt | date:'medium' }}</div>
+          </div>
+        </div>
+
+        <div class="detail-item full-width" *ngIf="invoice.notes">
+          <div class="detail-label">Notes</div>
+          <div class="detail-value">{{ invoice.notes }}</div>
+        </div>
+      </div>
+
+      <!-- Payment History -->
+      <div class="card mb-3">
+        <div class="card-header">Payment History</div>
+        
+        <div class="timeline" *ngIf="payments.length > 0">
+          <div class="timeline-item" *ngFor="let payment of payments">
+            <div class="timeline-icon" [ngClass]="{
+              'success': payment.status === 'Succeeded',
+              'failed': payment.status === 'Failed',
+              'pending': payment.status === 'Processing' || payment.status === 'Initiated'
+            }">
+              <span class="material-icons" *ngIf="payment.status === 'Succeeded'">check_circle</span>
+              <span class="material-icons" *ngIf="payment.status === 'Failed'">cancel</span>
+              <span class="material-icons" *ngIf="payment.status === 'Processing' || payment.status === 'Initiated'">schedule</span>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-title">Payment {{ payment.status }}</div>
+              <div class="timeline-date">{{ payment.createdAt | date:'medium' }}</div>
+              <div class="timeline-details" *ngIf="payment.transactionId">
+                Transaction: {{ payment.transactionId }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="payments.length === 0">
+          <p>No payment attempts yet</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card">
+        <div class="card-header">Actions</div>
+        
+        <div class="action-buttons">
+          <button class="btn btn-primary" (click)="copyInvoiceLink()">
+            <span class="material-icons">content_copy</span>
+            Copy Invoice Link
+          </button>
+          <button 
+            class="btn btn-danger" 
+            (click)="cancelInvoice()"
+            *ngIf="invoice.status !== 'Paid' && invoice.status !== 'Cancelled'"
+          >
+            <span class="material-icons">cancel</span>
+            Cancel Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !invoice" class="empty-state">
+      <p>Invoice not found</p>
+    </div>
+  </div>
+</div>

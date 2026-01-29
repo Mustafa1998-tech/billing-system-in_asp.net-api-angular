@@ -1,0 +1,120 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  .status-icon {
+    font-size: 1em;
+    line-height: 1;
+  }
+
+  .status-text {
+    line-height: 1;
+  }
+
+  // Size variants
+  &.badge-small {
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    
+    .status-icon {
+      font-size: 0.875em;
+    }
+  }
+
+  &.badge-medium {
+    padding: 4px 8px;
+    font-size: 0.875rem;
+  }
+
+  &.badge-large {
+    padding: 6px 12px;
+    font-size: 1rem;
+    
+    .status-icon {
+      font-size: 1.125em;
+    }
+  }
+
+  // Status colors
+  &.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  &.badge-info {
+    background-color: #17a2b8;
+    color: white;
+  }
+
+  &.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+  }
+
+  &.badge-success {
+    background-color: #28a745;
+    color: white;
+  }
+
+  &.badge-danger {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  &.badge-purple {
+    background-color: #6f42c1;
+    color: white;
+  }
+
+  // Hover effects
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  // Active state
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Additional utility classes for different contexts
+.status-badge--outline {
+  background-color: transparent;
+  border: 1px solid currentColor;
+}
+
+.status-badge--minimal {
+  background-color: transparent;
+  padding: 0;
+  font-weight: normal;
+}
+
+.status-badge--compact {
+  gap: 2px;
+  padding: 2px 6px;
+}
+
+// Animation for status changes
+@keyframes statusChange {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.status-badge.status-changing {
+  animation: statusChange 0.3s ease;
+}

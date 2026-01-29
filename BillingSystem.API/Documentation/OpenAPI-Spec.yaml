@@ -1,0 +1,657 @@
+openapi: 3.0.3
+info:
+  title: Billing System API
+  description: Professional billing and invoice management system with authentication, payments, and reporting
+  version: 1.0.0
+  contact:
+    name: Billing System Support
+    email: support@billingsystem.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:5000
+    description: Development server
+  - url: https://api.billingsystem.com
+    description: Production server
+
+paths:
+  /:
+    get:
+      summary: Health check endpoint
+      description: Returns API status and basic information
+      tags:
+        - System
+      responses:
+        '200':
+          description: API is running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /api/auth/login:
+    post:
+      summary: User authentication
+      description: Authenticate user and return JWT token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/invoices:
+    get:
+      summary: Get all invoices
+      description: Retrieve all invoices (Admin only)
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Create new invoice
+      description: Create a new invoice in the system
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Invoice created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/invoices/{id}:
+    get:
+      summary: Get invoice by ID
+      description: Retrieve a specific invoice by its ID
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Invoice details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          description: Invoice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/invoices/token/{token}:
+    get:
+      summary: Get invoice by public token
+      description: Retrieve invoice using public token (no authentication required)
+      tags:
+        - Invoices
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Invoice details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          description: Invoice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/invoices/{id}/issue:
+    post:
+      summary: Issue invoice
+      description: Change invoice status from Draft to Issued
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Invoice issued successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          description: Cannot issue this invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invoice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/invoices/{id}/cancel:
+    post:
+      summary: Cancel invoice
+      description: Cancel an invoice
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Invoice cancelled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          description: Cannot cancel this invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invoice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/invoices/stats:
+    get:
+      summary: Get invoice statistics
+      description: Retrieve comprehensive invoice statistics
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Statistics data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceStats'
+
+  /api/invoices/revenue-chart:
+    get:
+      summary: Get revenue chart data
+      description: Get revenue data for charting
+      tags:
+        - Invoices
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 7
+      responses:
+        '200':
+          description: Revenue chart data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueChart'
+
+  /api/payments/create-intent:
+    post:
+      summary: Create payment intent
+      description: Create a payment intent for an invoice
+      tags:
+        - Payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentIntentRequest'
+      responses:
+        '200':
+          description: Payment intent created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentResponse'
+        '400':
+          description: Invalid invoice or already paid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/payments/mock-success:
+    post:
+      summary: Mock payment success
+      description: Process a mock payment (for testing)
+      tags:
+        - Payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MockPaymentRequest'
+      responses:
+        '200':
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockPaymentResponse'
+        '400':
+          description: Payment processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/payments/invoice/{invoiceId}:
+    get:
+      summary: Get payments by invoice
+      description: Retrieve all payments for a specific invoice
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '404':
+          description: Invoice not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Billing System API is running!"
+        version:
+          type: string
+          example: "1.0.0"
+        status:
+          type: string
+          example: "Active"
+        endpoints:
+          type: object
+          properties:
+            swagger:
+              type: string
+              example: "/swagger"
+            invoices:
+              type: string
+              example: "/api/invoices"
+            payments:
+              type: string
+              example: "/api/payments"
+            auth:
+              type: string
+              example: "/api/auth/login"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "admin@example.com"
+        password:
+          type: string
+          format: password
+          example: "admin123"
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        email:
+          type: string
+          format: email
+          example: "admin@example.com"
+        name:
+          type: string
+          example: "Admin User"
+        role:
+          type: string
+          enum: [Admin, Customer]
+          example: "Admin"
+
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        invoiceNumber:
+          type: string
+          example: "#123"
+        customerName:
+          type: string
+          example: "John Doe"
+        customerEmail:
+          type: string
+          format: email
+          example: "john@example.com"
+        amount:
+          type: number
+          format: decimal
+          example: 150.00
+        status:
+          type: integer
+          format: int32
+          enum: [0, 1, 2, 3, 4, 5]
+          example: 3
+        dueDate:
+          type: string
+          format: date-time
+          example: "2026-02-28T23:44:20"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-01-29T20:44:20.261509"
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-01-29T20:51:19.8685222"
+        notes:
+          type: string
+          nullable: true
+          example: "Web development services"
+        token:
+          type: string
+          example: "35a77d29-3cf0-4265-b90f-e97dbf9ebe68"
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+
+    CreateInvoiceRequest:
+      type: object
+      required:
+        - customerName
+        - customerEmail
+        - amount
+        - dueDate
+      properties:
+        customerName:
+          type: string
+          example: "Test Customer"
+        customerEmail:
+          type: string
+          format: email
+          example: "test@example.com"
+        amount:
+          type: number
+          format: decimal
+          example: 150.00
+        dueDate:
+          type: string
+          format: date-time
+          example: "2026-02-28T23:44:20"
+        notes:
+          type: string
+          nullable: true
+          example: "Test invoice"
+
+    InvoiceStats:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+          format: decimal
+          example: 400.00
+        unpaidCount:
+          type: integer
+          format: int32
+          example: 0
+        pendingCount:
+          type: integer
+          format: int32
+          example: 0
+        failedCount:
+          type: integer
+          format: int32
+          example: 0
+
+    RevenueChart:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+          example: ["Jan 23", "Jan 24", "Jan 25", "Jan 26", "Jan 27", "Jan 28", "Jan 29"]
+        values:
+          type: array
+          items:
+            type: number
+            format: decimal
+          example: [0, 0, 0, 0, 0, 0, 250.0]
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        invoiceId:
+          type: integer
+          format: int32
+          example: 3
+        amount:
+          type: number
+          format: decimal
+          example: 250.00
+        status:
+          type: integer
+          format: int32
+          enum: [0, 1, 2, 3]
+          example: 2
+        transactionId:
+          type: string
+          example: "txn_e1adcb2969fe4fa9ae5bacb9e5c985b4"
+        gatewayResponse:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-01-29T20:51:19.7219914"
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-01-29T20:51:19.8684885"
+
+    PaymentIntentRequest:
+      type: object
+      required:
+        - invoiceToken
+      properties:
+        invoiceToken:
+          type: string
+          example: "f5d319e8-d9b0-4275-9558-6b3cd23493d4"
+
+    PaymentIntentResponse:
+      type: object
+      properties:
+        paymentIntentId:
+          type: string
+          example: "pi_6ba2c520e87e434fb5c2d7091283e72f"
+        clientSecret:
+          type: string
+          example: "pi_8742016a52bb470a9cf448d78d48e91e_secret"
+        amount:
+          type: number
+          format: decimal
+          example: 250.0
+
+    MockPaymentRequest:
+      type: object
+      required:
+        - invoiceToken
+      properties:
+        invoiceToken:
+          type: string
+          example: "f5d319e8-d9b0-4275-9558-6b3cd23493d4"
+
+    MockPaymentResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Payment successful"
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Invalid email or password"
+        error:
+          type: string
+          example: "Unauthorized"
+
+tags:
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Invoices
+    description: Invoice management operations
+  - name: Payments
+    description: Payment processing and management
+  - name: System
+    description: System health and information

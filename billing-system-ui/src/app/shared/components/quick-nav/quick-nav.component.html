@@ -1,0 +1,81 @@
+<div class="quick-nav">
+  <h4>🗺️ التنقل السريع</h4>
+  
+  <!-- Admin Navigation -->
+  <div class="nav-section" *ngIf="!showCustomerOnly">
+    <h5>🏠 صفحات المشرف</h5>
+    <div class="nav-buttons">
+      <button class="nav-btn primary" (click)="openInvoicesList()">
+        📋 قائمة الفواتير
+      </button>
+      <button class="nav-btn success" (click)="openCreateInvoice()">
+        ➕ إنشاء فاتورة
+      </button>
+      <button class="nav-btn info" (click)="openInvoiceDetails()">
+        👁️ تفاصيل الفاتورة
+      </button>
+    </div>
+  </div>
+
+  <!-- Customer Navigation -->
+  <div class="nav-section" *ngIf="!showAdminOnly">
+    <h5>👤 صفحات العميل</h5>
+    <div class="nav-buttons">
+      <button class="nav-btn warning" (click)="openCustomerInvoice()">
+        🧾 عرض الفاتورة
+      </button>
+      <button class="nav-btn success" (click)="openPaymentSuccess()">
+        ✅ نجاح الدفع
+      </button>
+      <button class="nav-btn danger" (click)="openPaymentFailed()">
+        ❌ فشل الدفع
+      </button>
+    </div>
+  </div>
+
+  <!-- Direct Links -->
+  <div class="nav-section">
+    <h5>🔗 روابط مباشرة</h5>
+    <div class="direct-links">
+      <div class="link-item">
+        <strong>Dashboard:</strong>
+        <code>http://localhost:4200/admin/dashboard</code>
+      </div>
+      <div class="link-item">
+        <strong>Invoices List:</strong>
+        <code>http://localhost:4200/admin/invoices</code>
+      </div>
+      <div class="link-item">
+        <strong>Create Invoice:</strong>
+        <code>http://localhost:4200/admin/invoices/create</code>
+      </div>
+      <div class="link-item">
+        <strong>Invoice Details:</strong>
+        <code>http://localhost:4200/admin/invoices/1</code>
+      </div>
+      <div class="link-item">
+        <strong>Customer Invoice:</strong>
+        <code>http://localhost:4200/invoice/{{ sampleInvoiceToken }}</code>
+      </div>
+      <div class="link-item">
+        <strong>Payment Success:</strong>
+        <code>http://localhost:4200/payment/success</code>
+      </div>
+      <div class="link-item">
+        <strong>Payment Failed:</strong>
+        <code>http://localhost:4200/payment/failed</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <h6>📋 تعليمات:</h6>
+    <ul>
+      <li>اضغط على الأزرار لفتح الصفحات في نافذة جديدة</li>
+      <li>يمكنك نسخ الروابط ولصقها في المتصفح</li>
+      <li>توكن الفاتورة: <code>{{ sampleInvoiceToken }}</code></li>
+      <li>رقم الفاتورة للتجربة: <code>{{ sampleInvoiceId }}</code></li>
+    </ul>
+  </div>
+</div>

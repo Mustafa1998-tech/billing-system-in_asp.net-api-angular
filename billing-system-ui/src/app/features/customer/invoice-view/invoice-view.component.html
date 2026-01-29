@@ -1,0 +1,78 @@
+<div class="invoice-view-wrapper">
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!loading && invoice" class="invoice-container fade-in">
+    <!-- Header -->
+    <div class="invoice-header">
+      <div class="company-logo">📄</div>
+      <h1>Invoice {{ invoice.invoiceNumber }}</h1>
+    </div>
+
+    <!-- Invoice Card -->
+    <div class="invoice-card">
+      <div class="invoice-from">
+        <div class="label">From:</div>
+        <div class="value">ABC Company</div>
+      </div>
+
+      <div class="invoice-to">
+        <div class="label">To:</div>
+        <div class="value">{{ invoice.customerName }}</div>
+        <div class="email">{{ invoice.customerEmail }}</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="invoice-amount-section">
+        <div class="label">Amount Due:</div>
+        <div class="amount">{{ invoice.amount }} <span class="currency">SAR</span></div>
+        <div class="due-date">Due Date: {{ invoice.dueDate | date:'mediumDate' }}</div>
+      </div>
+
+      <div class="security-badge">
+        <span class="material-icons">lock</span>
+        Secure Payment
+      </div>
+
+      <!-- Pay Button -->
+      <div class="payment-section" *ngIf="canPay">
+        <button 
+          class="btn btn-pay" 
+          (click)="payNow()"
+          [disabled]="processing"
+        >
+          <span *ngIf="!processing">
+            <span class="material-icons">credit_card</span>
+            Pay Now
+          </span>
+          <span *ngIf="processing" class="loading-spinner"></span>
+        </button>
+      </div>
+
+      <!-- Already Paid -->
+      <div class="paid-message" *ngIf="isPaid">
+        <span class="material-icons">check_circle</span>
+        This invoice has been paid
+      </div>
+
+      <!-- Cancelled -->
+      <div class="cancelled-message" *ngIf="isCancelled">
+        <span class="material-icons">cancel</span>
+        This invoice has been cancelled
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="invoice-footer">
+      Powered by Billing System
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !invoice" class="error-container">
+    <div class="error-icon">❌</div>
+    <h2>Invoice Not Found</h2>
+    <p>The invoice you're looking for doesn't exist or has been removed.</p>
+  </div>
+</div>

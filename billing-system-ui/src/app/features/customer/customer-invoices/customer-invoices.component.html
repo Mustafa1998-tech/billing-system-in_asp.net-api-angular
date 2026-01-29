@@ -1,0 +1,62 @@
+<div class="customer-invoices">
+  <div class="page-header">
+    <h1>My Invoices</h1>
+    <p>View and pay your invoices</p>
+  </div>
+
+  <div class="invoices-container" *ngIf="!loading; else loadingTemplate">
+    <div class="invoices-grid" *ngIf="invoices.length > 0; else noInvoicesTemplate">
+      <div class="invoice-card" *ngFor="let invoice of invoices">
+        <div class="invoice-header">
+          <h3>{{ invoice.invoiceNumber }}</h3>
+          <app-status-badge [status]="invoice.status"></app-status-badge>
+        </div>
+        
+        <div class="invoice-details">
+          <div class="detail-row">
+            <span class="label">Amount:</span>
+            <span class="value">{{ invoice.amount }} SAR</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Due Date:</span>
+            <span class="value">{{ invoice.dueDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Created:</span>
+            <span class="value">{{ invoice.createdAt | date:'mediumDate' }}</span>
+          </div>
+        </div>
+
+        <div class="invoice-actions">
+          <button class="btn btn-outline" (click)="viewInvoice(invoice.token || '')">
+            View Details
+          </button>
+          <button 
+            class="btn btn-primary" 
+            (click)="payInvoice(invoice.token || '')"
+            [disabled]="invoice.status === 'Paid'"
+          >
+            {{ invoice.status === 'Paid' ? 'Paid' : 'Pay Now' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Loading your invoices...</p>
+  </div>
+</ng-template>
+
+<!-- No Invoices Template -->
+<ng-template #noInvoicesTemplate>
+  <div class="empty-state">
+    <div class="empty-icon">📄</div>
+    <h2>No invoices found</h2>
+    <p>You don't have any invoices at the moment.</p>
+  </div>
+</ng-template>

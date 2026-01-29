@@ -1,0 +1,87 @@
+<app-navbar></app-navbar>
+
+<div class="page-wrapper">
+  <div class="content-wrapper">
+    <div class="page-header">
+      <h1>Admin Dashboard</h1>
+      <p class="subtitle">Dashboard Overview</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid grid grid-cols-4 gap-3 mb-3">
+      <div class="kpi-card revenue">
+        <div class="kpi-icon" style="color: var(--success-green);">💰</div>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">{{ stats.totalRevenue | number:'1.0-0' }} <span class="currency">SAR</span></div>
+      </div>
+
+      <div class="kpi-card unpaid">
+        <div class="kpi-icon" style="color: var(--warning-yellow);">📄</div>
+        <div class="kpi-label">Unpaid Invoices</div>
+        <div class="kpi-value">{{ stats.unpaidCount }}</div>
+      </div>
+
+      <div class="kpi-card pending">
+        <div class="kpi-icon" style="color: var(--warning-yellow);">⏳</div>
+        <div class="kpi-label">Pending Payments</div>
+        <div class="kpi-value">{{ stats.pendingCount }}</div>
+      </div>
+
+      <div class="kpi-card failed">
+        <div class="kpi-icon" style="color: var(--danger-red);">❌</div>
+        <div class="kpi-label">Failed Payments</div>
+        <div class="kpi-value">{{ stats.failedCount }}</div>
+      </div>
+    </div>
+
+    <!-- Revenue Chart -->
+    <div class="card mb-3">
+      <div class="card-header flex flex-between">
+        <span>📊 Revenue Last 7 Days</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="revenueChart" *ngIf="chartData"></canvas>
+        <div *ngIf="!chartData" class="chart-placeholder">
+          <p>Loading chart data...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Invoices -->
+    <div class="card">
+      <div class="card-header flex flex-between">
+        <span>Recent Invoices</span>
+        <a routerLink="/admin/invoices" class="link-primary">View All →</a>
+      </div>
+
+      <div *ngIf="loading" class="loading-container">
+        <div class="spinner"></div>
+      </div>
+
+      <table class="table" *ngIf="!loading">
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let invoice of recentInvoices">
+            <td><strong>{{ invoice.invoiceNumber }}</strong></td>
+            <td>{{ invoice.customerName }}</td>
+            <td>{{ invoice.amount }} SAR</td>
+            <td>
+              <app-status-badge [status]="invoice.status"></app-status-badge>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!loading && recentInvoices.length === 0" class="empty-state">
+        <p>No invoices yet</p>
+      </div>
+    </div>
+  </div>
+</div>
