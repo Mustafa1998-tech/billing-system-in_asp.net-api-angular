@@ -143,7 +143,7 @@ cd BillingSystem.API
 cp .env.example .env
 
 # Edit .env with your configuration
-DB_SERVER=DESKTOP-OKFV1DJ
+DB_SERVER=DESKTOP
 DB_NAME=BillingSystem
 DB_AUTHENTICATION=Windows Authentication
 JWT_KEY=YourSuperSecretKeyThatIsAtLeast32CharactersLong!
